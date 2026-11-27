@@ -43,7 +43,7 @@ const MAX_PHYSICAL_LAYOUT_SAMPLES = 20;
 const MAX_KNOWLEDGE_REVIEW_TEXT_BYTES = 512;
 const MAX_KNOWLEDGE_REVIEW_PATHS = 20;
 const SCRIPT_NAME = "project-gov";
-const SKILL_VERSION = "0.3.8-rc7";
+const SKILL_VERSION = "0.3.9-rc1";
 const OPERATION_SCHEMA_VERSION = 2;
 const COMPILED_SCHEMA_VERSION = 5;
 const PROJECT_STRUCTURE_VERSION = 2;
@@ -951,6 +951,7 @@ function main() {
       startup: commandStartup,
       "migrate-check": commandMigrateCheck,
       "verify-materials": commandVerifyMaterials,
+      "check-map": commandCheckMap,
       prune: commandPrune,
       propose: commandPropose,
       apply: commandApply,
@@ -1003,6 +1004,7 @@ function validateCommandOptions(command, opts) {
     startup: new Set(["root", "json", "text"]),
     "migrate-check": new Set(["root", "json"]),
     "verify-materials": new Set(["root", "json"]),
+    "check-map": new Set(["root", "map", "maxFiles", "maxFileBytes", "maxTotalBytes", "maxEntries", "json"]),
     prune: new Set(["root", "olderThanDays", "json"]),
     propose: new Set(["root", "plan", "out", "json"]),
     apply: new Set(["plan", "json"]),
@@ -1028,6 +1030,7 @@ function printHelp() {
   ${SCRIPT_NAME} startup --root <path> [--json|--text]
   ${SCRIPT_NAME} migrate-check --root <path> [--json]
   ${SCRIPT_NAME} verify-materials --root <path> [--json]
+  ${SCRIPT_NAME} check-map --root <path> --map <relative.md> [--max-files N] [--max-file-bytes N] [--max-total-bytes N] [--max-entries N] [--json]
 
   Read-only cache inventory:
   ${SCRIPT_NAME} prune --root <path> [--older-than-days <days>] [--json]
@@ -1525,6 +1528,20 @@ function verifyMaterialHashes(root) {
       ...(missingCount > 0 ? ["material_file_missing"] : []),
       ...(unverifiableCount > 0 ? ["material_hash_unverifiable"] : []),
     ],
+  });
+}
+
+function commandCheckMap(opts) {
+  if (!opts.map) fail("check-map requires --map <project-relative.md>", 2);
+  // Loaded only by this explicit command; other commands never scan map sources.
+  return import("./project-code-map.mjs").then(({ checkCodeMap }) => {
+    const report = checkCodeMap(opts);
+    output(report, opts);
+    process.exitCode = report.status === "unknown" ? 2 : report.status === "stale" ? 1 : 0;
+  }).catch(() => {
+    output({ command: "check-map", status: "unknown", complete: false,
+      issues: [{ code: "map_checker_unavailable" }], semantic_checked_by_tool: false }, opts);
+    process.exitCode = 2;
   });
 }
 

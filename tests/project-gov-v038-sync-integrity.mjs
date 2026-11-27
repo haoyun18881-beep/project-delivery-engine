@@ -13,7 +13,7 @@ const UTF8_FATAL_DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: tr
 const EXPECTED_MANAGED_TOP_LEVEL = ["SKILL.md", "agents", "assets", "examples", "references", "scripts", "tests"];
 const ALLOWED_EXCLUDE_PATTERNS = [".git/**", ".gitignore", "plugin/**"];
 const EXPECTED_USER_COMMANDS = [
-  "apply", "ids", "inspect", "migrate-check", "propose", "prune", "startup", "validate", "verify-materials",
+  "apply", "check-map", "ids", "inspect", "migrate-check", "propose", "prune", "startup", "validate", "verify-materials",
 ];
 const EXPECTED_ACTION_TYPES = [
   "append_after", "mkdir", "replace_block_exact", "replace_line_contains", "write_file",
@@ -845,7 +845,7 @@ const baseGate = {
     excluded_target_read_count: 0,
     excluded_target_hash_count: 0,
   },
-  complexity: { user_commands: 9, action_types: 5, new_dependencies: [], new_modes: [], new_core_files: [] },
+  complexity: { user_commands: EXPECTED_USER_COMMANDS.length, action_types: 5, new_dependencies: [], new_modes: [], new_core_files: [] },
   final_report: {
     local_runtime_rc: "PASS",
     distribution_candidate: "deferred",
@@ -905,7 +905,7 @@ const CASES = [
   { id: "LR96", check: checkActiveVersion, good: baseGate, bad: { active_runtime: { ...baseGate.active_runtime, skill_version: "0.3.8" } } },
   { id: "LR97", check: checkActiveSmoke, good: baseGate, bad: { active_smoke: { ...baseGate.active_smoke, ran_from_active_skill: false } } },
   { id: "LR98", check: checkExcludedTarget, good: baseGate, bad: { scope_audit: { ...baseGate.scope_audit, changed_paths: [FORBIDDEN_TARGET], excluded_target_read_count: 1 } } },
-  { id: "LR99", check: checkComplexity, good: baseGate, bad: { complexity: { ...baseGate.complexity, user_commands: 10 } } },
+  { id: "LR99", check: checkComplexity, good: baseGate, bad: { complexity: { ...baseGate.complexity, user_commands: EXPECTED_USER_COMMANDS.length + 1 } } },
   {
     id: "LR100",
     check: checkFinalReport,

@@ -2,6 +2,12 @@
 
 本文件只在 `project-gov`（项目治理工具）报错时读取。
 
+## 地图来源提示
+
+`check-map` 的 `stale/unknown` 仅要求复核地图来源，不封锁治理读取或合法修复，不适用下文的治理写入失败停止规则。`source_changed/source_missing/directory_members_changed` 时先读变化及相关入口、配置和测试，补验后人工更新来源块；不得单纯刷新哈希消除提示。`source_baseline_missing` 时未建立基线，`*_budget_exceeded` 时缩小声明范围或在上限内调整预算，读取或路径错误则修复权限/路径后再查；均不能把 unknown 当作通过。
+
+若地图明确列出尚未核实的动态关系（`declared_unknown_relations`），补真实运行证据后再移除相应未知项。`changed_during_*` 时在来源稳定后重查。输出 `not_checked` 和 unknown 行是覆盖边界。`indexed_markdown_missing` 属于原治理错误，不能借来源提示绕过。若地图变化已影响状态或交接结论，仍保持 deferred 和 HANDOFF 对账要求。
+
 ## 出错时怎么处理
 
 看到错误时先停止当前写入及依赖其成功的操作，不要绕过 `propose → apply（预演→执行）`。继续必要的只读诊断；其他工作只有在确认不依赖该写入、不破坏相关状态一致性、也不构成替代写入时才可继续，无法确认时暂停相关操作。不得直接改写受管文件、另建正式状态副本或借进度账绕过失败；不同文件不代表互不依赖。

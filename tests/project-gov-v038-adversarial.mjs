@@ -119,7 +119,7 @@ try {
     assert.equal(proposed.status, 0, proposed.raw);
     const compiled = JSON.parse(fs.readFileSync(proposed.out, "utf8"));
     assert.equal(compiled.compiled_schema_version, 5);
-    assert.equal(compiled.skill_version, "0.3.8-rc7");
+    assert.equal(compiled.skill_version, "0.3.9-rc1");
     assert.equal(compiled.operation_schema_version, 2);
     assert.equal(compiled.project_structure_version, 2);
     assert.equal(compiled.decision_policy_version, 2);

@@ -79,7 +79,7 @@ def install(skills_dir, vault, sessions, runtime, entries, restricted, supplemen
         qa_source, recall_source = COMPONENTS / "qa", COMPONENTS / SKILLS[2]
 
         pde_skill = staging / SKILLS[0]
-        copy_files(REPO, pde_skill, ("SKILL.md", "LICENSE", "agents", "assets", "examples/minimal-project", "references", "scripts"))
+        copy_files(REPO, pde_skill, ("SKILL.md", "LICENSE", "agents", "assets", "examples/minimal-project", "examples/code-map-project", "references", "scripts"))
         qa_skill = staging / SKILLS[1]
         copy_files(qa_source / "skills" / SKILLS[1], qa_skill, ("SKILL.md", "agents"))
         shutil.copyfile(qa_source / "LICENSE", qa_skill / "LICENSE")

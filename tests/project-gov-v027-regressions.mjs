@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const skillRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const script = path.join(skillRoot, "scripts", "project-gov.mjs");
-const expectedSkillVersion = "0.3.8-rc7";
+const expectedSkillVersion = "0.3.9-rc1";
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "project-gov-v027-"));
 let sequence = 0;
 

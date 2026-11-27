@@ -13,6 +13,7 @@ node "<skill-dir>\scripts\project-gov.mjs" ids --root "<项目根>" --date YYYYM
 node "<skill-dir>\scripts\project-gov.mjs" startup --root "<项目根>" --text
 node "<skill-dir>\scripts\project-gov.mjs" migrate-check --root "<项目根>" --json
 node "<skill-dir>\scripts\project-gov.mjs" verify-materials --root "<项目根>" --json
+node "<skill-dir>\scripts\project-gov.mjs" check-map --root "<项目根>" --map "docs/module-map.md" --json
 ```
 
 - `inspect`：检查五件套、三个索引、索引登记的 Markdown（标记文本）资料、体量、编号、引用、占位符、必需章节和核心表格结构。源码、日志、第三方副本和未登记的普通说明文件不属于默认治理扫描范围，不会因为数量多或文件大而阻止项目接续。编号与引用扫描最多读取 5000 个受管文件、单文件 2 MiB（兆字节）、合计 32 MiB；超限或索引登记的 Markdown 已缺失时停止完整性声明并返回明确错误。
@@ -30,6 +31,26 @@ node "<skill-dir>\scripts\project-gov.mjs" verify-materials --root "<项目根>"
 三个核心索引各使用一张标准索引表；项目可以保留额外自定义列，但标准列不得重复，编号不得重复。带中文说明的明确同义表头可识别；多张都像标准索引的表会报告歧义，不会任选一张后宣称迁移完成。旧项目需要合并或保留分类旧表时，由主线程先核对记录覆盖关系，再提出受控修改，工具不会自动压平历史数据。
 
 `verify-materials` 只核验索引中的普通项目内相对文件路径和标准 SHA-256 值；外部链接、目录、绝对路径、路径重定向、超过 256 MiB 的单文件或非标准哈希会明确列为无法核验，不会猜测或静默通过。项目外、绝对或不安全路径默认隐藏正文，只返回物料编号、索引行、路径类型和原因；同一行可机械发现多个前置问题时，`reasons（多个原因）` 一次列出，同时保留旧的 `reason（首个原因）` 字段。
+
+## 可选地图来源检查
+
+`check-map` 仅显式调用时加载独立 `project-code-map.mjs`，读取一份地图的 `pde-code-map-v1` JSON 来源块。它不复用治理 inspection context/epoch、决策快照、compiled digest、锁、事务日志、回滚或恢复；`inspect/validate/startup/propose/apply` 均不自动调用它。地图内容只解析为数据，不执行。
+
+| status / 退出码 | 含义 |
+| --- | --- |
+| `current_scoped` / 0 | 声明文件和直接成员清单均匹配，且当次检查完整；不证明语义、运行接通或环境有效 |
+| `stale` / 1 | 当次检查完整，发现已知来源缺失、字节变化或目录成员增删 |
+| `unknown` / 2 | 缺基线、格式无效、读取失败、路径不安全、超预算、声明未知关系或检查期间漂移；不能视为通过 |
+
+没有采用地图的旧项目不调用本命令、不自动创建任何文件。显式指定无来源块的地图则返回 `unknown`。输出列出 `scope`、基线核实时间、逐文件状态/实际 SHA256、已枚举成员、遗漏原因、`complete`、预算用量与 `not_checked`。issues 最多展示 100 条，`issue_count` 保留实际总数，`truncated` 明确展示截断；成员清单未枚举完整时返回 `unknown`，已有样本不能代表完整范围。
+
+最多 256 个显式来源文件，单文件 2 MiB、合计 16 MiB；地图最多 256 KiB；最多 32 个目录、合计 2048 个直接成员。不递归、不 glob、不扫描全仓。`--max-files`、`--max-file-bytes`、`--max-total-bytes`、`--max-entries` 只允许降低对应上限。目录名加 `/` 区分目录成员；嵌套新增/删除需另列该小目录，否则不受覆盖。文件 SHA256 只覆盖明确列出的文件内容。
+
+使用项目内规范相对路径和 `/` 分隔；拒绝绝对路径、父级跳转、符号链接、目录联接及已知私密路径（如 `.env`、`.aws`、`.ssh`、证书私钥）。只声明已授权且不含秘密的源码；工具不识别任意正文中的秘密，也不输出源码正文。未列出的动态关系可写在 `unknowns`。检查不是原子快照，会复核已观察路径及文件属性来发现期间漂移，但无法排除检查结束后的变化或极窄文件系统竞态。
+
+本命令不写文件、不自动更新哈希。来源变化仅提示地图待语义复核，不改变治理问题集合。已登记地图文档自身缺失仍保留 `indexed_markdown_missing` 治理硬错误。格式与样例见 [code-map-template.md](code-map-template.md)。
+
+本包版本 `0.3.9-rc1`，operation schema 2、compiled schema 5、snapshot schema 2 保持不变且仍拒绝未知字段。旧编译计划因技能版本绑定必须用新版重新 `propose`；不自动迁移旧计划。
 
 ## 受控写入
 

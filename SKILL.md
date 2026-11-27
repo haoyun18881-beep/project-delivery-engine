@@ -21,6 +21,8 @@ description: "仅在任务必须读取或更新当前项目的持久治理状态
 
 机械检查、编号、启动语和治理文件受控写入见 [references/project-gov-cli.md](references/project-gov-cli.md)。
 
+复杂模块的职责、强关系、对外约定与不变量反复影响判断时，才按 [references/project-knowledge.md](references/project-knowledge.md) 的可选代码地图小节复用现有工程文档；模板见 [references/code-map-template.md](references/code-map-template.md)。地图按任务相关性发现，不扩展本 Skill 触发条件。独立只读 `check-map` 的源码时效提示不进入治理硬错误、覆盖判定或写入事务。
+
 `project-gov` 报错时，再读 [references/troubleshooting.md](references/troubleshooting.md)。
 
 ## 硬边界
